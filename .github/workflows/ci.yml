@@ -54,3 +54,7 @@ jobs:
         run: tests/setup.sh
       - name: Run the scenarios (nothing is sent to SpringEdge)
         run: tests/run-tests.sh
+      - name: WordPress debug log (on failure)
+        if: failure()
+        working-directory: tests
+        run: docker compose exec -T wordpress sh -c 'tail -n 80 wp-content/debug.log 2>/dev/null || echo "no debug.log"'
