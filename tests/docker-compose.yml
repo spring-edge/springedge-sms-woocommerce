@@ -1,0 +1,56 @@
+# Local-only WooCommerce test rig for the Spring Edge SMS plugin. Official images only.
+# Ports bind to 127.0.0.1. Run ./setup.sh to bring it up and install WooCommerce.
+# Ports differ from the Zaptilo rig (8088/4010) so both can run side by side.
+name: springedge-wc-test
+x-wp-env: &wpenv
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: wp
+  WORDPRESS_DB_USER: wp
+  WORDPRESS_DB_PASSWORD: wp
+  WORDPRESS_DEBUG: "1"
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_DEBUG_LOG', true);
+    define('WP_DEBUG_DISPLAY', false);
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+  wordpress:
+    image: wordpress:php8.2-apache
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:${WP_PORT:-8089}:80"]
+    environment: *wpenv
+    volumes:
+      - wp:/var/www/html
+      - ../springedge-sms:/var/www/html/wp-content/plugins/springedge-sms
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+  mock:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "mock-springedge.js"]
+    ports: ["127.0.0.1:4011:4011"]
+    volumes:
+      - ./mock-springedge.js:/app/mock-springedge.js:ro
+      - mocklogs:/logs
+  cli:
+    image: wordpress:cli
+    profiles: ["cli"]
+    user: "33:33"
+    depends_on: [wordpress]
+    environment: *wpenv
+    volumes:
+      - wp:/var/www/html
+      - ../springedge-sms:/var/www/html/wp-content/plugins/springedge-sms
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+volumes:
+  wp:
+  mocklogs:

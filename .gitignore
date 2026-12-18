@@ -1,0 +1,3 @@
+dist/
+tests/.fixtures.env
+.DS_Store

@@ -1,0 +1,56 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }} lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.2', '8.4']
+    container: php:${{ matrix.php }}-cli
+    steps:
+      - uses: actions/checkout@v4
+      - name: php -l on every file
+        run: find springedge-sms -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  phpcs:
+    name: WordPress coding standards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+          coverage: none
+      - name: Install WPCS and PHPCompatibilityWP
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require -q wp-coding-standards/wpcs:"^3.0" dealerdirect/phpcodesniffer-composer-installer phpcompatibility/phpcompatibility-wp
+      - name: phpcs (WordPress-Extra, PHP 7.4+)
+        run: |
+          "$(composer global config home 2>/dev/null)/vendor/bin/phpcs" -p --standard=WordPress-Extra,PHPCompatibilityWP --extensions=php --runtime-set testVersion 7.4- springedge-sms
+      - name: Text domain
+        run: |
+          "$(composer global config home 2>/dev/null)/vendor/bin/phpcs" --standard=WordPress --sniffs=WordPress.WP.I18n --runtime-set text_domain springedge-sms --extensions=php springedge-sms
+
+  integration:
+    name: WordPress + WooCommerce (Docker, stand-in API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start WordPress, install WooCommerce, activate the plugin
+        run: tests/setup.sh
+      - name: Run the scenarios (nothing is sent to SpringEdge)
+        run: tests/run-tests.sh

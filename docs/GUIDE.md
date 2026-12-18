@@ -1,0 +1,111 @@
+# SpringEdge SMS for WooCommerce: setup guide
+
+This guide takes you from a fresh install to a working order SMS and COD verification in about 15 minutes.
+
+## 1. Before you start
+
+You need:
+
+- A **SpringEdge account** with SMS credits. [Get a free test account](https://www.springedge.com/signup).
+- Your **API key**: log in to [web.springedge.com](https://web.springedge.com) and open the developer section.
+- In India: a **DLT-registered sender ID** (header) and **approved DLT templates**, linked to your SpringEdge account. SpringEdge only delivers text that matches one of your approved templates. The plugin does not send DLT IDs; SpringEdge already knows them from your account.
+- WordPress 6.4+, WooCommerce 8.0+, PHP 7.4+.
+
+## 2. Install
+
+1. **Plugins > Add New**, search **SpringEdge SMS**, install **Spring Edge SMS for WooCommerce**, activate.
+2. Open **WooCommerce > Settings > Spring Edge SMS**. The tab has four sections: **Connection**, **Order SMS**, **OTP** and **Delivery log**.
+
+## 3. Connection
+
+| Field | What to enter |
+|---|---|
+| API key | Your SpringEdge API key |
+| Sender ID | Press **Load headers** and pick your approved header from the list, or type it |
+| Default country code | `91` for India. Added to 10-digit phone numbers |
+| Admin phone | The number that receives the new-order alert |
+| Log retention (days) | How long delivery log rows are kept (default 30; 0 keeps them forever) |
+| Advanced: address override | Leave empty |
+
+Save. The page now shows your **credit balance**. Type your own number under **Send test SMS** and press the button: the SMS should arrive within seconds.
+
+## 4. Order SMS
+
+Each order status has its own message:
+
+| Message | Sent when |
+|---|---|
+| Processing, On hold, Completed, Cancelled, Refunded, Failed | The order changes to that status |
+| Shipped | The order changes to a status with the slug `shipped` (add one with any order status or shipping plugin) |
+| New order alert (admin) | A new order is placed; goes to the admin phone |
+
+For each message you want:
+
+1. Tick **Send this SMS**.
+2. Choose **Use an approved template**. Press **Load templates** if the list is empty.
+3. Pick the template. One input appears for each `{#var#}` blank. Fill each with a placeholder or fixed text:
+
+| Placeholder | Becomes |
+|---|---|
+| `{customer_name}` | Billing first and last name |
+| `{order_id}` | Order number |
+| `{order_total}` | Total, for example `INR 1299.00` |
+| `{order_status}` | Status name |
+| `{site_name}` | Your site title |
+| `{tracking_url}` | Tracking link (from Shipment Tracking or the `_tracking_url` order field) |
+
+4. Save. The **Message** box shows the exact text that will be sent.
+
+You can also type the text yourself instead of choosing a template. It must then match an approved template exactly (only the variable parts may differ); the page warns you when it matches none of your templates.
+
+The SMS goes to the order's **billing phone**. Each order gets at most one SMS per event, sent in the background a few seconds after the status change.
+
+## 5. COD verification by OTP (optional)
+
+Stops fake Cash on Delivery orders: the customer must confirm the billing phone with a code before a COD order can be placed.
+
+1. Open **OTP**, tick **Verify COD orders**.
+2. Pick the OTP template and put `{otp}` in its code blank (`{site_name}` is also available). Save.
+3. On the checkout, when the customer selects Cash on Delivery, a **Send code to my phone** box appears below the billing details.
+
+Rules: 6-digit code, valid 5 minutes, 3 attempts, one resend every 30 seconds, hourly limits per phone and per IP address. The code is stored only as a hash.
+
+This works on the **classic checkout** (a page with the `[woocommerce_checkout]` shortcode). The block checkout has no place for the code box, so COD orders placed there are not verified; the OTP section warns you when your checkout page uses the block. To switch, edit the Checkout page and replace the Checkout block with the shortcode `[woocommerce_checkout]`.
+
+## 6. Delivery log
+
+**Delivery log** lists every SMS: time, phone, event, order, status and SpringEdge's reply. Statuses:
+
+| Status | Meaning |
+|---|---|
+| `AWAITED-DLR` | Accepted by SpringEdge, waiting for the operator's delivery report |
+| `DELIVRD` | Delivered to the phone |
+| `UNDELIV`, `FAILED`, `EXPIRED`, `REJECTD` | Not delivered |
+| `DNDNUMB` | Number is on the DND list (promotional headers only) |
+| `INVLD-NUM` | Invalid number |
+| `failed` | SpringEdge refused the request; the reply column says why |
+
+Statuses update from SpringEdge's delivery reports. If a row stays `AWAITED-DLR`, press **Refresh status** to fetch the latest status from SpringEdge.
+
+Each order also gets a private **order note** saying whether the SMS was sent, skipped (missing or invalid phone) or failed.
+
+## 7. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "Invalid API Key" | Copy the key again from web.springedge.com. Sending pauses for 10 minutes after an account error; saving a new key lifts the pause |
+| "Invalid Sender ID" | Use **Load headers** and pick a header from your account |
+| "Invalid Template Match" | The text differs from your approved template. Choose **Use an approved template** instead of typing |
+| "Insufficent Funds" or "Inactive Account" | Add credits in your SpringEdge account |
+| "Promo Time Exceeded" | Promotional headers can only send between 9 AM and 9 PM |
+| No SMS for an order | Open the order: the order note says why. Check that the message is enabled and the billing phone is filled in |
+| SMS late by a minute or more | Order SMS use Action Scheduler, which runs on site traffic or WP-Cron. On a quiet site, set up a real cron job for `wp-cron.php` |
+| COD orders go through without a code | Your checkout uses the block checkout; see section 5 |
+
+## 8. Privacy
+
+The customer's phone number and the message are sent to SpringEdge to deliver the SMS. The plugin adds suggested text to your privacy policy (**Settings > Privacy**). The delivery log never stores the message text or OTP codes and is deleted after the retention period and when you uninstall the plugin.
+
+## Support
+
+[contact@springedge.com](mailto:contact@springedge.com) · [WordPress.org forum](https://wordpress.org/support/plugin/springedge-sms/) · [GitHub issues](https://github.com/spring-edge/springedge-sms-woocommerce/issues)
