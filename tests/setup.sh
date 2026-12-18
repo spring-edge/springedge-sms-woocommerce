@@ -2,7 +2,7 @@
 # Bring up the rig, install WordPress + WooCommerce, activate the plugin, point it at the mock.
 set -euo pipefail
 cd "$(dirname "$0")"
-wpcli() { docker compose run --rm -T cli wp "$@" 2>&1 | grep -v -E '^ Container'; }
+wpcli() { echo "+ wp $*" >&2; docker compose run --rm -T cli wp "$@" 2>&1 | { grep -v -E '^ Container' || true; }; }
 docker compose up -d
 until curl -s -o /dev/null http://127.0.0.1:${WP_PORT:-8089}/; do sleep 2; done
 sleep 5
