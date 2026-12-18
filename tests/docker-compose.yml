@@ -48,6 +48,7 @@ services:
     depends_on: [wordpress]
     environment: *wpenv
     volumes:
+      - ./php-cli.ini:/usr/local/etc/php/conf.d/zz-memory.ini:ro
       - wp:/var/www/html
       - ../springedge-sms:/var/www/html/wp-content/plugins/springedge-sms
       - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
