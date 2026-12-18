@@ -1,7 +1,7 @@
 # Local-only WooCommerce test rig for the Spring Edge SMS plugin. Official images only.
 # Ports bind to 127.0.0.1. Run ./setup.sh to bring it up and install WooCommerce.
 # Ports differ from the Zaptilo rig (8088/4010) so both can run side by side.
-name: springedge-wc-test
+name: springedge-wc-ci
 x-wp-env: &wpenv
   WORDPRESS_DB_HOST: db
   WORDPRESS_DB_NAME: wp
