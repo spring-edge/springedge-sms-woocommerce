@@ -9,7 +9,9 @@ docker run --rm -v "$PWD/springedge-sms:/plugin:ro" wordpress:php8.2-apache bash
   composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true >/dev/null
   composer global require -q wp-coding-standards/wpcs:"^3.0" dealerdirect/phpcodesniffer-composer-installer phpcompatibility/phpcompatibility-wp >/dev/null 2>&1
   /root/.composer/vendor/bin/phpcs -i
-  /root/.composer/vendor/bin/phpcs -p --standard=WordPress-Extra --extensions=php --runtime-set testVersion 7.4- --report=full /plugin || true
+  /root/.composer/vendor/bin/phpcs -p --standard=WordPress-Extra --extensions=php --runtime-set testVersion 7.4- --ignore=*/includes/whatsapp/* --report=full /plugin || true
+  echo "--- bundled WhatsApp library (shared code, PSR style): security, HTTP and PHP-compatibility sniffs only"
+  /root/.composer/vendor/bin/phpcs -p --standard=WordPress-Extra,PHPCompatibilityWP --sniffs=WordPress.Security.EscapeOutput,WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput,WordPress.WP.AlternativeFunctions,WordPress.DB.PreparedSQL,WordPress.PHP.DevelopmentFunctions,WordPress.PHP.DiscouragedPHPFunctions,PHPCompatibility.FunctionUse.NewFunctions,PHPCompatibility.Syntax.NewShortArray --extensions=php --runtime-set testVersion 7.4- --report=full /plugin/includes/whatsapp || true
   echo "--- text domain / i18n check"
   /root/.composer/vendor/bin/phpcs --standard=WordPress --sniffs=WordPress.WP.I18n --runtime-set text_domain springedge-sms --extensions=php /plugin || true
 '

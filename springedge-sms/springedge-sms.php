@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Spring Edge SMS for WooCommerce
- * Description:       Send order SMS and COD order verification OTP from WooCommerce through your Spring Edge SMS account, with a delivery log.
- * Version:           0.2.1
+ * Description:       Send order SMS and WhatsApp messages and COD order verification OTP from WooCommerce through your Spring Edge account, with a delivery log.
+ * Version:           0.3.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SPRINGEDGE_SMS_VERSION', '0.2.1' );
+define( 'SPRINGEDGE_SMS_VERSION', '0.3.1' );
 define( 'SPRINGEDGE_SMS_FILE', __FILE__ );
 define( 'SPRINGEDGE_SMS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SPRINGEDGE_SMS_URL', plugin_dir_url( __FILE__ ) );
@@ -34,6 +34,7 @@ require_once SPRINGEDGE_SMS_DIR . 'includes/class-springedge-sms-sender.php';
 require_once SPRINGEDGE_SMS_DIR . 'includes/class-springedge-sms-notifications.php';
 require_once SPRINGEDGE_SMS_DIR . 'includes/class-springedge-sms-otp.php';
 require_once SPRINGEDGE_SMS_DIR . 'includes/class-springedge-sms-webhook.php';
+require_once SPRINGEDGE_SMS_DIR . 'includes/class-springedge-sms-whatsapp.php';
 require_once SPRINGEDGE_SMS_DIR . 'includes/class-springedge-sms-privacy.php';
 
 /**
@@ -112,6 +113,7 @@ function springedge_sms_boot() {
 	Springedge_Sms_Notifications::init();
 	Springedge_Sms_Otp::init();
 	Springedge_Sms_Webhook::init();
+	Springedge_Sms_WhatsApp::init();
 	Springedge_Sms_Privacy::init();
 
 	add_filter( 'woocommerce_get_settings_pages', 'springedge_sms_register_settings_page' );

@@ -509,7 +509,13 @@ class Springedge_Sms_Settings {
 	 */
 	public static function ajax_refresh_status() {
 		self::guard();
-		$out = Springedge_Sms_Log::refresh_awaiting( 30 );
+		$out             = Springedge_Sms_Log::refresh_awaiting( 30 );
+		$wa              = Springedge_Sms_WhatsApp::refresh_status( 30 );
+		$out['checked'] += $wa['checked'];
+		$out['updated'] += $wa['updated'];
+		if ( '' === $out['error'] ) {
+			$out['error'] = $wa['error'];
+		}
 		if ( $out['error'] && 0 === $out['checked'] ) {
 			wp_send_json_error( array( 'message' => $out['error'] ) );
 		}

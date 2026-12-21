@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/spring-edge/springedge-sms-woocommerce)](https://github.com/spring-edge/springedge-sms-woocommerce/releases/latest)
 [![License: GPL v2+](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](LICENSE)
 
-Order SMS, new-order alerts and **COD order verification by OTP** for [WooCommerce](https://woocommerce.com), sent through your own [SpringEdge](https://www.springedge.com) account, with a delivery log.
+Order SMS, new-order alerts and **COD order verification by OTP** for [WooCommerce](https://woocommerce.com), plus optional **WhatsApp order messages**, sent through your own [SpringEdge](https://www.springedge.com) account, with a delivery log.
 
 **Install it from WordPress.org:** [wordpress.org/plugins/springedge-sms](https://wordpress.org/plugins/springedge-sms/) (Plugins > Add New > search "SpringEdge SMS"). This repository is the source code; WordPress.org is where updates are delivered.
 
@@ -21,6 +21,7 @@ Order SMS, new-order alerts and **COD order verification by OTP** for [WooCommer
 - Hindi and other non-GSM text is sent as Unicode automatically.
 - Clear SpringEdge error messages; account problems (wrong key, no credits) pause sending; rate limits are honoured and never double-send.
 - Compatible with High-Performance Order Storage (HPOS).
+- **WhatsApp (optional, off by default):** send any order message as an approved WhatsApp template through your SpringEdge WhatsApp number, with the same API key. For each message choose **SMS**, **WhatsApp**, **WhatsApp, then SMS if WhatsApp refuses**, or **WhatsApp and SMS**. Template values come from the same placeholders; text, image, video and PDF headers and link or coupon buttons are supported. A WhatsApp message is never sent twice for the same order event, and an SMS is added only when WhatsApp certainly did not send it. WhatsApp messages appear in the delivery log with their status (accepted, sent, delivered, read, failed).
 
 ## Requirements
 
@@ -29,7 +30,7 @@ Order SMS, new-order alerts and **COD order verification by OTP** for [WooCommer
 | WordPress | 6.4 or newer (tested up to 7.2) |
 | WooCommerce | 8.0 or newer (tested up to 11.3) |
 | PHP | 7.4 or newer |
-| SpringEdge | An account with SMS credits, an API key, and in India a DLT-registered sender ID with approved templates linked to your SpringEdge account. [Get a free test account](https://www.springedge.com/signup) |
+| SpringEdge | An account with SMS credits, an API key, and in India a DLT-registered sender ID with approved templates linked to your SpringEdge account. [Get a free test account](https://www.springedge.com/signup). For WhatsApp: a WhatsApp number connected in SpringEdge, approved WhatsApp templates, and WhatsApp allowed on the API key |
 
 ## Installation
 
@@ -44,6 +45,7 @@ Order SMS, new-order alerts and **COD order verification by OTP** for [WooCommer
 3. **Order SMS:** for each status you want, tick **Send this SMS**, choose **Use an approved template**, pick the template and fill each blank with a placeholder or fixed text. Save.
 4. **OTP** (optional): tick **Verify COD orders** and pick the OTP template (`{otp}` goes in its code blank).
 5. Place a test order and check **Delivery log**.
+6. **WhatsApp** (optional): on the **WhatsApp** tab enter the **Phone number ID** and **WABA ID** (SpringEdge panel > WhatsApp > Connections), press **Test WhatsApp connection**, then on each order message set **Send by** and pick a **WhatsApp template**.
 
 The full walkthrough, including DLT tips and a troubleshooting table, is in **[docs/GUIDE.md](docs/GUIDE.md)**.
 
@@ -54,7 +56,7 @@ The full walkthrough, including DLT tips and a troubleshooting table, is in **[d
 
 ## External services and privacy
 
-The plugin talks only to the SpringEdge API (`https://web.springedge.com/api/`), and only after you enter an API key. There is no tracking or telemetry. What is sent and when is listed in the "External services" section of [springedge-sms/readme.txt](springedge-sms/readme.txt). The message text and OTP codes are never stored in the delivery log.
+The plugin talks only to the SpringEdge API (`https://web.springedge.com/api/`, and `https://web.springedge.com/api/whatsapp/v1/` once you set up WhatsApp), and only after you enter an API key. There is no tracking or telemetry. What is sent and when is listed in the "External services" section of [springedge-sms/readme.txt](springedge-sms/readme.txt). The message text and OTP codes are never stored in the delivery log.
 
 ## Development
 

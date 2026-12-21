@@ -60,7 +60,37 @@ You can also type the text yourself instead of choosing a template. It must then
 
 The SMS goes to the order's **billing phone**. Each order gets at most one SMS per event, sent in the background a few seconds after the status change.
 
-## 5. COD verification by OTP (optional)
+## 5. WhatsApp order messages (optional)
+
+SMS keeps working exactly as before until you choose WhatsApp for a message.
+
+**Before you start:** a WhatsApp number connected in your SpringEdge panel, at least one **approved** WhatsApp template (created and approved in the SpringEdge panel), and WhatsApp allowed on your API key.
+
+**WhatsApp tab** (WooCommerce > Settings > Spring Edge SMS > WhatsApp):
+
+| Field | What to enter |
+|---|---|
+| Phone number ID | From the SpringEdge panel: WhatsApp > Connections |
+| WABA ID | WhatsApp Business Account ID, same place |
+
+Save, then press **Test WhatsApp connection**. It sends nothing and shows the connected number, its name and its quality rating. **Load approved templates** refreshes the template lists.
+
+**For each order message** (Order SMS tab):
+
+1. **Send by**: **SMS** (default), **WhatsApp**, **WhatsApp, then SMS if WhatsApp refuses**, or **WhatsApp and SMS**.
+2. **WhatsApp template**: pick an approved template.
+3. **WhatsApp values**: one line per template variable, in order, using the same placeholders as the SMS (for example `{customer_name}` then `{order_id}`). For named variables write `first_name = {customer_name}`.
+4. **WhatsApp header**: only for templates with a header: the text for a text header, or a public https link for an image, video or PDF header.
+5. **WhatsApp button values**: only for buttons that take a value (a link that ends in a variable, a coupon code): one per line, in button order, for example `{order_id}`. One line fills every such button.
+
+How sending works:
+
+- Each order event sends at most one WhatsApp message: a retry uses the same Idempotency-Key, so SpringEdge never sends or charges it twice.
+- **WhatsApp, then SMS** sends the SMS only when WhatsApp certainly did not send (for example the number is not on WhatsApp, or the template was refused). If SpringEdge gives no clear answer, nothing more is sent: check the delivery log.
+- WhatsApp templates can be sent at any time (no 24-hour window applies to templates).
+- The **Delivery log** shows WhatsApp messages with their status: accepted, sent, delivered, read or failed. **Refresh status** updates them.
+
+## 6. COD verification by OTP (optional)
 
 Stops fake Cash on Delivery orders: the customer must confirm the billing phone with a code before a COD order can be placed.
 
@@ -72,7 +102,7 @@ Rules: 6-digit code, valid 5 minutes, 3 attempts, one resend every 30 seconds, h
 
 This works on the **classic checkout** (a page with the `[woocommerce_checkout]` shortcode). The block checkout has no place for the code box, so COD orders placed there are not verified; the OTP section warns you when your checkout page uses the block. To switch, edit the Checkout page and replace the Checkout block with the shortcode `[woocommerce_checkout]`.
 
-## 6. Delivery log
+## 7. Delivery log
 
 **Delivery log** lists every SMS: time, phone, event, order, status and SpringEdge's reply. Statuses:
 
@@ -89,7 +119,7 @@ Statuses update from SpringEdge's delivery reports. If a row stays `AWAITED-DLR`
 
 Each order also gets a private **order note** saying whether the SMS was sent, skipped (missing or invalid phone) or failed.
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -100,9 +130,14 @@ Each order also gets a private **order note** saying whether the SMS was sent, s
 | "Promo Time Exceeded" | Promotional headers can only send between 9 AM and 9 PM |
 | No SMS for an order | Open the order: the order note says why. Check that the message is enabled and the billing phone is filled in |
 | SMS late by a minute or more | Order SMS use Action Scheduler, which runs on site traffic or WP-Cron. On a quiet site, set up a real cron job for `wp-cron.php` |
-| COD orders go through without a code | Your checkout uses the block checkout; see section 5 |
+| COD orders go through without a code | Your checkout uses the block checkout; see section 6 |
+| "WhatsApp is not set up" | Fill in the API key, Phone number ID and WABA ID on the WhatsApp tab and save |
+| "The key works, but this Phone number ID is not in this WhatsApp account" | Copy both IDs again from the SpringEdge panel (WhatsApp > Connections) |
+| "No approved WhatsApp template is chosen for this message" | Pick a WhatsApp template for that message, or set **Send by** back to SMS |
+| WhatsApp message failed: 131047 or "24-hour window" | Only templates can be sent outside the 24-hour window; the plugin always sends templates, so check the template is approved |
+| WhatsApp message failed: 131026 | The number is not on WhatsApp. Use **WhatsApp, then SMS** so these customers get an SMS |
 
-## 8. Privacy
+## 9. Privacy
 
 The customer's phone number and the message are sent to SpringEdge to deliver the SMS. The plugin adds suggested text to your privacy policy (**Settings > Privacy**). The delivery log never stores the message text or OTP codes and is deleted after the retention period and when you uninstall the plugin.
 

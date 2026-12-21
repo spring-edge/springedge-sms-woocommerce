@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.1
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Order SMS and COD order verification by OTP for WooCommerce through your Spring 
 
 == Description ==
 
-Spring Edge SMS for WooCommerce connects your store to your own Spring Edge SMS account (bring your own API key).
+Spring Edge SMS for WooCommerce connects your store to your own Spring Edge account (bring your own API key) to send order updates by SMS and, from 0.3.0, by WhatsApp.
 
 Features:
 
@@ -29,6 +29,7 @@ Features:
 * Credit balance and a "Send test SMS" button on the settings page.
 * Order SMS are sent in the background (Action Scheduler) so checkout is never slowed down.
 * Compatible with High-Performance Order Storage (HPOS).
+* WhatsApp (optional, off by default): send any order message as an approved WhatsApp template through your Spring Edge WhatsApp number, with the same API key. For each message choose SMS, WhatsApp, "WhatsApp, then SMS if WhatsApp refuses", or both. Template values come from the same placeholders; templates with a text, image, video or PDF header (public https link) and link buttons are supported. A WhatsApp message is never sent twice for the same order event, and an SMS is added only when WhatsApp certainly did not send.
 
 You need a Spring Edge account, an API key and (in India) a DLT-registered sender ID and approved templates linked to your Spring Edge account. You can get a free test account at https://www.springedge.com/signup.
 
@@ -38,13 +39,14 @@ Limitations:
 
 == External services ==
 
-This plugin connects to the Spring Edge SMS service (https://web.springedge.com/api/) to send the SMS you configure, to read your credit balance, to list your sender headers and approved templates, and to read the delivery status of messages. It is the only external service the plugin contacts, and it contacts it only after you enter your API key. The plugin has no tracking or telemetry.
+This plugin connects to the Spring Edge SMS service (https://web.springedge.com/api/) and, only if you set up WhatsApp, the Spring Edge WhatsApp API (https://web.springedge.com/api/whatsapp/v1/), to send the messages you configure, to read your credit balance, to list your sender headers and approved templates, and to read the delivery status of messages. It is the only external service the plugin contacts, and it contacts it only after you enter your API key. The plugin has no tracking or telemetry.
 
 What is sent and when:
 
 * When an enabled order SMS fires (an order changes to a status you enabled, or a new order is placed and the admin alert is on): the recipient phone number (the customer's billing phone, or the admin phone), the message text, which can include the customer's name, order number, order total, order status, the site name and a tracking link, your API key, your sender ID, and a log reference and a delivery report URL on your site so Spring Edge can report the delivery status.
 * When a customer asks for an OTP to verify a COD order: their phone number and a message containing the one-time code, plus the items above.
 * When you press "Send test SMS": the phone number and message you typed.
+* WhatsApp (only after you enter a Phone number ID and WABA ID and choose WhatsApp for a message): when that order message fires, the customer's or admin's phone number, the template name and language, the template values you set (which can include the customer's name, order number, order total, order status, site name, a tracking link and a header link), an order reference, and your API key. When you press "Test WhatsApp connection" or "Load approved templates", or refresh the delivery log: your API key, to list your WhatsApp numbers, approved templates, or the status of WhatsApp messages.
 * When you open the settings page with a saved key, or press "Check balance", "Load headers", "Load templates" or "Refresh status": your API key (and the sender name or a message id) to read your balance, headers, templates or delivery status.
 
 Endpoints used (all `POST` to https://web.springedge.com/api/):
@@ -54,6 +56,13 @@ Endpoints used (all `POST` to https://web.springedge.com/api/):
 * `status/message` returns the delivery status of one message.
 * `web/get_headers` lists your sender headers.
 * `web/get_templates` lists the approved templates of one header.
+
+WhatsApp endpoints (https://web.springedge.com/api/whatsapp/v1/, Meta WhatsApp Cloud API format, key in the `apikey` header):
+
+* `POST {phone_number_id}/messages` sends one template message.
+* `GET {waba_id}/phone_numbers` lists your WhatsApp numbers (connection test).
+* `GET {waba_id}/message_templates` lists your approved templates.
+* `GET messages/{id}` returns the status of one WhatsApp message.
 
 Spring Edge handles the data it receives under its own terms of use (https://www.springedge.com/terms-of-use) and privacy policy (https://www.springedge.com/privacy-policy).
 
@@ -93,6 +102,16 @@ No. Each order gets at most one SMS per event.
 
 == Changelog ==
 
+= 0.3.1 =
+* WhatsApp: templates with more than one button can now have a different value for each button (one per line, in button order). A single line still fills every button, as in 0.3.0.
+
+= 0.3.0 =
+* New: WhatsApp for order messages through the Spring Edge WhatsApp API (same API key). Off by default: every message keeps sending SMS until you choose WhatsApp for it.
+* New: WhatsApp tab with Phone number ID, WABA ID, "Test WhatsApp connection" (sends nothing) and "Load approved templates".
+* New: per message "Send by" (SMS, WhatsApp, WhatsApp then SMS, both), WhatsApp template, values from placeholders, header and button value.
+* New: WhatsApp messages in the delivery log with their status (accepted, sent, delivered, read, failed), refreshed with "Refresh status".
+* Safe sending: one Idempotency-Key per order event, so a retry is never sent or charged twice; when Spring Edge gives no clear answer the message is not resent and no SMS is added.
+
 = 0.2.1 =
 * Removed OTP login. The plugin no longer logs users in; OTP is used only to verify the phone number on Cash on Delivery orders.
 
@@ -106,6 +125,12 @@ No. Each order gets at most one SMS per event.
 * First release.
 
 == Upgrade Notice ==
+
+= 0.3.1 =
+WhatsApp templates with several buttons can take one value per button. Existing settings keep working.
+
+= 0.3.0 =
+Adds optional WhatsApp order messages. Nothing changes until you set up WhatsApp and choose it for a message.
 
 = 0.2.1 =
 OTP login has been removed. COD verification and order SMS are unchanged.

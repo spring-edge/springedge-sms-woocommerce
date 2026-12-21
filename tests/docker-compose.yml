@@ -11,6 +11,8 @@ x-wp-env: &wpenv
   WORDPRESS_CONFIG_EXTRA: |
     define('WP_DEBUG_LOG', true);
     define('WP_DEBUG_DISPLAY', false);
+    define('WP_MEMORY_LIMIT', '512M');
+    define('WP_MAX_MEMORY_LIMIT', '512M');
 services:
   db:
     image: mariadb:11
@@ -41,6 +43,12 @@ services:
     volumes:
       - ./mock-springedge.js:/app/mock-springedge.js:ro
       - mocklogs:/logs
+  wamock:
+    image: node:22-alpine
+    command: ["node", "/mock/server.mjs", "8787"]
+    ports: ["127.0.0.1:4012:8787"]
+    volumes:
+      - ./wa-mock:/mock:ro
   cli:
     image: wordpress:cli
     profiles: ["cli"]

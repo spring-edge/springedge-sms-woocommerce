@@ -28,6 +28,7 @@ class Springedge_Sms_Settings_Page extends WC_Settings_Page {
 		add_action( 'woocommerce_admin_field_springedge_sms_picker', array( $this, 'render_picker' ) );
 		add_action( 'woocommerce_admin_field_springedge_sms_load_templates', array( $this, 'render_load_templates' ) );
 		add_action( 'woocommerce_admin_field_springedge_sms_hidden', '__return_null' );
+		add_action( 'woocommerce_admin_field_springedge_sms_wa_actions', array( $this, 'render_wa_actions' ) );
 	}
 
 	/**
@@ -37,10 +38,11 @@ class Springedge_Sms_Settings_Page extends WC_Settings_Page {
 	 */
 	public function get_sections() {
 		return array(
-			''       => __( 'Connection', 'springedge-sms' ),
-			'orders' => __( 'Order SMS', 'springedge-sms' ),
-			'otp'    => __( 'OTP', 'springedge-sms' ),
-			'log'    => __( 'Delivery log', 'springedge-sms' ),
+			''         => __( 'Connection', 'springedge-sms' ),
+			'orders'   => __( 'Order SMS', 'springedge-sms' ),
+			'whatsapp' => __( 'WhatsApp', 'springedge-sms' ),
+			'otp'      => __( 'OTP', 'springedge-sms' ),
+			'log'      => __( 'Delivery log', 'springedge-sms' ),
 		);
 	}
 
@@ -66,6 +68,8 @@ class Springedge_Sms_Settings_Page extends WC_Settings_Page {
 	public function get_settings( $current_section = '' ) {
 		if ( 'orders' === $current_section ) {
 			$settings = $this->order_fields();
+		} elseif ( 'whatsapp' === $current_section ) {
+			$settings = $this->whatsapp_fields();
 		} elseif ( 'otp' === $current_section ) {
 			$settings = $this->otp_fields();
 		} elseif ( 'log' === $current_section ) {
@@ -228,6 +232,9 @@ class Springedge_Sms_Settings_Page extends WC_Settings_Page {
 						'css'     => 'min-width:350px;height:70px;',
 						'desc'    => __( 'The text that is sent. With an approved template it is built from the slots above; otherwise type it so that it matches an approved template exactly.', 'springedge-sms' ),
 					),
+				),
+				$this->event_whatsapp_fields( $p ),
+				array(
 					array(
 						'type' => 'sectionend',
 						'id'   => $p . 'section',
@@ -236,6 +243,113 @@ class Springedge_Sms_Settings_Page extends WC_Settings_Page {
 			);
 		}
 		return $settings;
+	}
+
+	/**
+	 * WhatsApp fields of one order event (shown on the Order SMS tab).
+	 *
+	 * @param string $p Option prefix of the event.
+	 * @return array
+	 */
+	private function event_whatsapp_fields( $p ) {
+		$options = array( '' => __( '- choose a WhatsApp template -', 'springedge-sms' ) );
+		$cached  = get_transient( Springedge_Sms_WhatsApp::TEMPLATES_TRANSIENT );
+		foreach ( is_array( $cached ) ? $cached : array() as $t ) {
+			if ( isset( $t['name'], $t['language'] ) ) {
+				$options[ $t['name'] . '|' . $t['language'] ] = $t['name'] . ' (' . $t['language'] . ', ' . ( isset( $t['category'] ) ? strtolower( (string) $t['category'] ) : '' ) . ')';
+			}
+		}
+		$current = (string) get_option( $p . 'wa_template', '' );
+		if ( '' !== $current && ! isset( $options[ $current ] ) ) {
+			$options[ $current ] = $current;
+		}
+		return array(
+			array(
+				'title'   => __( 'Send by', 'springedge-sms' ),
+				'id'      => $p . 'channel',
+				'type'    => 'select',
+				'default' => 'sms',
+				'options' => Springedge_Sms_WhatsApp::channels(),
+				'desc'    => __( 'SMS keeps working as before. WhatsApp needs the WhatsApp tab filled in and a template below.', 'springedge-sms' ),
+			),
+			array(
+				'title'   => __( 'WhatsApp template', 'springedge-sms' ),
+				'id'      => $p . 'wa_template',
+				'type'    => 'select',
+				'default' => '',
+				'options' => $options,
+			),
+			array(
+				'title'   => __( 'WhatsApp values', 'springedge-sms' ),
+				'id'      => $p . 'wa_values',
+				'type'    => 'textarea',
+				'default' => '',
+				'css'     => 'min-width:350px;height:60px;',
+				'desc'    => __( 'One line per template variable, in order, using the placeholders above, e.g. {customer_name} then {order_id}. For named variables: first_name = {customer_name}.', 'springedge-sms' ),
+			),
+			array(
+				'title'   => __( 'WhatsApp header', 'springedge-sms' ),
+				'id'      => $p . 'wa_header',
+				'type'    => 'text',
+				'default' => '',
+				'desc'    => __( 'Only for templates with a header: the text for a text header, or a public https link for an image, video or PDF header.', 'springedge-sms' ),
+			),
+			array(
+				'title'   => __( 'WhatsApp button values', 'springedge-sms' ),
+				'id'      => $p . 'wa_button',
+				'type'    => 'textarea',
+				'default' => '',
+				'desc'    => __( 'Only for buttons that take a value (a link that ends in a variable, a coupon code): one per line, in button order, e.g. {order_id}. One line fills every such button.', 'springedge-sms' ),
+			),
+		);
+	}
+
+	/**
+	 * WhatsApp connection fields.
+	 *
+	 * @return array
+	 */
+	private function whatsapp_fields() {
+		return array(
+			array(
+				'title' => __( 'WhatsApp', 'springedge-sms' ),
+				'type'  => 'title',
+				'desc'  => __( 'Send order updates on WhatsApp through your SpringEdge WhatsApp number, with the same API key (WhatsApp must be allowed on the key). Find both IDs in your SpringEdge panel: WhatsApp > Connections. Then choose "Send by" for each message on the Order SMS tab. Templates are created and approved in the SpringEdge panel.', 'springedge-sms' ),
+				'id'    => 'springedge_sms_wa_section',
+			),
+			array(
+				'title' => __( 'Phone number ID', 'springedge-sms' ),
+				'id'    => 'springedge_sms_wa_phone_number_id',
+				'type'  => 'text',
+			),
+			array(
+				'title' => __( 'WABA ID', 'springedge-sms' ),
+				'id'    => 'springedge_sms_wa_waba_id',
+				'type'  => 'text',
+				'desc'  => __( 'WhatsApp Business Account ID.', 'springedge-sms' ),
+			),
+			array(
+				'type' => 'springedge_sms_wa_actions',
+				'id'   => 'springedge_sms_wa_actions',
+			),
+			array(
+				'type' => 'sectionend',
+				'id'   => 'springedge_sms_wa_section',
+			),
+		);
+	}
+
+	/**
+	 * Test and template buttons (plain links, no script needed).
+	 */
+	public function render_wa_actions() {
+		$cached = get_transient( Springedge_Sms_WhatsApp::TEMPLATES_TRANSIENT );
+		$count  = is_array( $cached ) ? count( $cached ) : 0;
+		echo '<tr valign="top"><th scope="row" class="titledesc">' . esc_html__( 'Check', 'springedge-sms' ) . '</th><td class="forminp">';
+		printf( '<a class="button" id="springedge-sms-wa-test" href="%s">%s</a> ', esc_url( Springedge_Sms_WhatsApp::action_url( 'springedge_sms_wa_test' ) ), esc_html__( 'Test WhatsApp connection', 'springedge-sms' ) );
+		printf( '<a class="button" id="springedge-sms-wa-templates" href="%s">%s</a>', esc_url( Springedge_Sms_WhatsApp::action_url( 'springedge_sms_wa_templates' ) ), esc_html__( 'Load approved templates', 'springedge-sms' ) );
+		/* translators: %d: number of templates */
+		echo '<p class="description">' . esc_html( sprintf( _n( '%d template loaded.', '%d templates loaded.', $count, 'springedge-sms' ), $count ) ) . ' ' . esc_html__( 'Save the IDs first. Testing sends nothing.', 'springedge-sms' ) . '</p></td></tr>';
 	}
 
 	/**

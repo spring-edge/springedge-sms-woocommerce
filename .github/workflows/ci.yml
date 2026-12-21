@@ -39,21 +39,26 @@ jobs:
           composer global require -q wp-coding-standards/wpcs:"^3.0" dealerdirect/phpcodesniffer-composer-installer phpcompatibility/phpcompatibility-wp
       - name: phpcs (WordPress-Extra, PHP 7.4+)
         run: |
-          "$(composer global config home 2>/dev/null)/vendor/bin/phpcs" -p --standard=WordPress-Extra,PHPCompatibilityWP --extensions=php --runtime-set testVersion 7.4- springedge-sms
+          "$(composer global config home 2>/dev/null)/vendor/bin/phpcs" -p --standard=WordPress-Extra,PHPCompatibilityWP --extensions=php --runtime-set testVersion 7.4- --ignore=*/includes/whatsapp/* springedge-sms
+      - name: phpcs on the bundled WhatsApp library (shared SpringEdge code, PSR style; security, HTTP and PHP-compatibility sniffs)
+        run: |
+          "$(composer global config home 2>/dev/null)/vendor/bin/phpcs" -p --standard=WordPress-Extra,PHPCompatibilityWP --sniffs=WordPress.Security.EscapeOutput,WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput,WordPress.WP.AlternativeFunctions,WordPress.DB.PreparedSQL,WordPress.PHP.DevelopmentFunctions,WordPress.PHP.DiscouragedPHPFunctions,PHPCompatibility.FunctionUse.NewFunctions,PHPCompatibility.Syntax.NewShortArray --extensions=php --runtime-set testVersion 7.4- springedge-sms/includes/whatsapp
       - name: Text domain
         run: |
           "$(composer global config home 2>/dev/null)/vendor/bin/phpcs" --standard=WordPress --sniffs=WordPress.WP.I18n --runtime-set text_domain springedge-sms --extensions=php springedge-sms
 
   integration:
-    name: WordPress + WooCommerce (Docker, stand-in API)
+    name: WordPress + WooCommerce (Docker, stand-in APIs for SMS and WhatsApp)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Start WordPress, install WooCommerce, activate the plugin
         run: tests/setup.sh
-      - name: Run the scenarios (nothing is sent to SpringEdge)
+      - name: Run the SMS scenarios (nothing is sent to SpringEdge)
         run: tests/run-tests.sh
+      - name: Run the WhatsApp scenarios (nothing is sent to SpringEdge)
+        run: tests/run-whatsapp-tests.sh
       - name: WordPress debug log (on failure)
         if: failure()
         working-directory: tests

@@ -126,22 +126,84 @@ class Springedge_Sms_Notifications {
 		$order->update_meta_data( $meta, 'pending' );
 		$order->save_meta_data();
 
-		$message = Springedge_Sms_Placeholders::substitute( $spec['message'], Springedge_Sms_Placeholders::order_values( $order ) );
-		$result  = Springedge_Sms_Sender::send_now( $phone, $message, $key, $order->get_id() );
-		$masked  = Springedge_Sms_Phone::mask( $phone );
+		$channel = Springedge_Sms_WhatsApp::channel( $key );
+		if ( 'sms' !== $channel ) {
+			self::send_whatsapp( $order, $key, $phone, $channel, $spec, $meta );
+			return;
+		}
 
+		$result = self::send_sms( $order, $key, $phone, $spec );
 		if ( $result['ok'] ) {
 			$order->update_meta_data( $meta, gmdate( 'c' ) );
 			$order->save_meta_data();
-			/* translators: 1: event key, 2: masked phone */
-			$order->add_order_note( sprintf( __( 'SMS (%1$s) sent to %2$s', 'springedge-sms' ), $key, $masked ), 0, false );
 			return;
 		}
 
 		// Release the flag so a later trigger may try again.
 		$order->delete_meta_data( $meta );
 		$order->save_meta_data();
-		/* translators: 1: event key, 2: masked phone, 3: error */
-		$order->add_order_note( sprintf( __( 'SMS (%1$s) to %2$s failed: %3$s', 'springedge-sms' ), $key, $masked, $result['error'] ), 0, false );
+	}
+
+	/**
+	 * Send the SMS of an event and add the order note. The caller sets or releases the sent flag.
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $key   Event key.
+	 * @param string   $phone Normalised phone.
+	 * @param array    $spec  Event spec.
+	 * @return array {ok, error, log_id}
+	 */
+	private static function send_sms( $order, $key, $phone, array $spec ) {
+		$message = Springedge_Sms_Placeholders::substitute( $spec['message'], Springedge_Sms_Placeholders::order_values( $order ) );
+		$result  = Springedge_Sms_Sender::send_now( $phone, $message, $key, $order->get_id() );
+		$masked  = Springedge_Sms_Phone::mask( $phone );
+		if ( $result['ok'] ) {
+			/* translators: 1: event key, 2: masked phone */
+			$order->add_order_note( sprintf( __( 'SMS (%1$s) sent to %2$s', 'springedge-sms' ), $key, $masked ), 0, false );
+		} else {
+			/* translators: 1: event key, 2: masked phone, 3: error */
+			$order->add_order_note( sprintf( __( 'SMS (%1$s) to %2$s failed: %3$s', 'springedge-sms' ), $key, $masked, $result['error'] ), 0, false );
+		}
+		return $result;
+	}
+
+	/**
+	 * WhatsApp channels. An SMS is added only when WhatsApp certainly did not send (or the channel is "both"),
+	 * so a customer never gets the same update twice by accident.
+	 *
+	 * @param WC_Order $order   Order.
+	 * @param string   $key     Event key.
+	 * @param string   $phone   Normalised phone.
+	 * @param string   $channel whatsapp|whatsapp_sms|both.
+	 * @param array    $spec    Event spec.
+	 * @param string   $meta    Sent-flag meta key.
+	 */
+	private static function send_whatsapp( $order, $key, $phone, $channel, array $spec, $meta ) {
+		$wa     = Springedge_Sms_WhatsApp::send_for_order( $order, $key, $phone );
+		$masked = Springedge_Sms_Phone::mask( $phone );
+		if ( $wa['ok'] ) {
+			/* translators: 1: event key, 2: masked phone */
+			$order->add_order_note( sprintf( __( 'WhatsApp (%1$s) sent to %2$s', 'springedge-sms' ), $key, $masked ), 0, false );
+		} elseif ( $wa['unknown'] ) {
+			/* translators: 1: event key, 2: masked phone, 3: error */
+			$order->add_order_note( sprintf( __( 'WhatsApp (%1$s) to %2$s: no clear answer (%3$s). It may have been sent, so it is not sent again; see the delivery log.', 'springedge-sms' ), $key, $masked, $wa['error'] ), 0, false );
+		} else {
+			/* translators: 1: event key, 2: masked phone, 3: error */
+			$order->add_order_note( sprintf( __( 'WhatsApp (%1$s) to %2$s failed: %3$s', 'springedge-sms' ), $key, $masked, $wa['error'] ), 0, false );
+		}
+
+		$sms_ok = false;
+		if ( 'both' === $channel || ( 'whatsapp_sms' === $channel && ! $wa['ok'] && $wa['fallback_ok'] ) ) {
+			$sms_ok = self::send_sms( $order, $key, $phone, $spec )['ok'];
+		}
+
+		if ( $wa['ok'] || $sms_ok ) {
+			$order->update_meta_data( $meta, gmdate( 'c' ) );
+		} elseif ( $wa['unknown'] ) {
+			$order->update_meta_data( $meta, 'unknown' ); // never resend something that may have arrived
+		} else {
+			$order->delete_meta_data( $meta ); // nothing went out: a later trigger may try again
+		}
+		$order->save_meta_data();
 	}
 }

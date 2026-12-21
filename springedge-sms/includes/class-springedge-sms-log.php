@@ -185,6 +185,19 @@ class Springedge_Sms_Log {
 	}
 
 	/**
+	 * WhatsApp rows (event "wa_...") that are not final yet.
+	 *
+	 * @param int $limit Max rows.
+	 * @return array
+	 */
+	public static function whatsapp_open( $limit = 30 ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin's own table.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, message_id, status FROM %i WHERE event LIKE %s AND status IN ('accepted','sent','delivered') AND message_id <> '' ORDER BY id DESC LIMIT %d", self::table(), $wpdb->esc_like( 'wa_' ) . '%', absint( $limit ) ) );
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
 	 * Pull the current status of rows still AWAITED-DLR from status/message.
 	 * Stops at the first rate limit or account error.
 	 *
