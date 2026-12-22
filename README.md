@@ -1,13 +1,13 @@
-# SpringEdge SMS for WooCommerce
+# SpringEdge Messaging for WooCommerce
 
-[![Tests](https://github.com/spring-edge/springedge-sms-woocommerce/actions/workflows/ci.yml/badge.svg)](https://github.com/spring-edge/springedge-sms-woocommerce/actions/workflows/ci.yml)
+[![Tests](https://github.com/spring-edge/springedge-woocommerce/actions/workflows/ci.yml/badge.svg)](https://github.com/spring-edge/springedge-woocommerce/actions/workflows/ci.yml)
 [![WordPress.org](https://img.shields.io/wordpress/plugin/v/springedge-sms?label=wordpress.org)](https://wordpress.org/plugins/springedge-sms/)
-[![Latest release](https://img.shields.io/github/v/release/spring-edge/springedge-sms-woocommerce)](https://github.com/spring-edge/springedge-sms-woocommerce/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/spring-edge/springedge-woocommerce)](https://github.com/spring-edge/springedge-woocommerce/releases/latest)
 [![License: GPL v2+](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](LICENSE)
 
-Order SMS, new-order alerts and **COD order verification by OTP** for [WooCommerce](https://woocommerce.com), plus optional **WhatsApp order messages**, sent through your own [SpringEdge](https://www.springedge.com) account, with a delivery log.
+**SMS and WhatsApp messaging for [WooCommerce](https://woocommerce.com) stores**, through your [SpringEdge](https://www.springedge.com) account. Send order updates by SMS, WhatsApp or both, alert yourself to every new order, and verify Cash on Delivery orders with an OTP, with a delivery log for every message.
 
-**Install it from WordPress.org:** [wordpress.org/plugins/springedge-sms](https://wordpress.org/plugins/springedge-sms/) (Plugins > Add New > search "SpringEdge SMS"). This repository is the source code; WordPress.org is where updates are delivered.
+**Install it from WordPress.org:** [wordpress.org/plugins/springedge-sms](https://wordpress.org/plugins/springedge-sms/), where the plugin is listed as *Spring Edge SMS for WooCommerce* (Plugins > Add New > search "SpringEdge SMS"). This repository is the source code; WordPress.org is where updates are delivered.
 
 ## Features
 
@@ -34,7 +34,7 @@ Order SMS, new-order alerts and **COD order verification by OTP** for [WooCommer
 
 ## Installation
 
-1. In WordPress, open **Plugins > Add New**, search for **SpringEdge SMS** and install **Spring Edge SMS for WooCommerce**. Or download the zip from the [latest release](https://github.com/spring-edge/springedge-sms-woocommerce/releases/latest) and use **Plugins > Add New > Upload Plugin**.
+1. In WordPress, open **Plugins > Add New**, search for **SpringEdge SMS** and install **Spring Edge SMS for WooCommerce**. Or download the zip from the [latest release](https://github.com/spring-edge/springedge-woocommerce/releases/latest) and use **Plugins > Add New > Upload Plugin**.
 2. Activate it. WooCommerce must be active.
 3. Open **WooCommerce > Settings > Spring Edge SMS**.
 
@@ -83,7 +83,7 @@ Releases: bump the version in `springedge-sms/springedge-sms.php` and `readme.tx
 
 - Email: [contact@springedge.com](mailto:contact@springedge.com)
 - WordPress.org support forum: [wordpress.org/support/plugin/springedge-sms](https://wordpress.org/support/plugin/springedge-sms/)
-- Bugs and feature requests: [GitHub issues](https://github.com/spring-edge/springedge-sms-woocommerce/issues)
+- Bugs and feature requests: [GitHub issues](https://github.com/spring-edge/springedge-woocommerce/issues)
 - Security issues: see [SECURITY.md](SECURITY.md)
 
 ## License

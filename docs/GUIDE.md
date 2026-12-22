@@ -1,6 +1,6 @@
-# SpringEdge SMS for WooCommerce: setup guide
+# SpringEdge Messaging for WooCommerce: setup guide
 
-This guide takes you from a fresh install to a working order SMS and COD verification in about 15 minutes.
+This guide takes you from a fresh install to working order SMS, optional WhatsApp order messages and COD verification in about 15 minutes.
 
 ## 1. Before you start
 
@@ -143,4 +143,4 @@ The customer's phone number and the message are sent to SpringEdge to deliver th
 
 ## Support
 
-[contact@springedge.com](mailto:contact@springedge.com) · [WordPress.org forum](https://wordpress.org/support/plugin/springedge-sms/) · [GitHub issues](https://github.com/spring-edge/springedge-sms-woocommerce/issues)
+[contact@springedge.com](mailto:contact@springedge.com) · [WordPress.org forum](https://wordpress.org/support/plugin/springedge-sms/) · [GitHub issues](https://github.com/spring-edge/springedge-woocommerce/issues)
