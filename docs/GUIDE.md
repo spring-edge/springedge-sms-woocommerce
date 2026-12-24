@@ -13,7 +13,7 @@ You need:
 
 ## 2. Install
 
-1. **Plugins > Add New**, search **SpringEdge SMS**, install **Spring Edge SMS for WooCommerce**, activate.
+1. **Plugins > Add New**, search **SpringEdge**, install **SpringEdge Messaging for WooCommerce**, activate.
 2. Open **WooCommerce > Settings > Spring Edge SMS**. The tab has four sections: **Connection**, **Order SMS**, **OTP** and **Delivery log**.
 
 ## 3. Connection

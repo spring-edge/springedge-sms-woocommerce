@@ -26,7 +26,7 @@ class Springedge_Sms_Privacy {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		wp_add_privacy_policy_content( 'Spring Edge SMS for WooCommerce', wp_kses_post( self::policy_text() ) );
+		wp_add_privacy_policy_content( 'SpringEdge Messaging for WooCommerce', wp_kses_post( self::policy_text() ) );
 	}
 
 	/**

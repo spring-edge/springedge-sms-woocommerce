@@ -1,21 +1,21 @@
-=== Spring Edge SMS for WooCommerce ===
+=== SpringEdge Messaging for WooCommerce ===
 Contributors: springedge
-Tags: sms, woocommerce, otp, order notifications, cod
+Tags: sms, whatsapp, woocommerce, otp, order notifications
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Order SMS and COD order verification by OTP for WooCommerce through your Spring Edge SMS account, with a delivery log.
+Order SMS and WhatsApp messages and COD order verification by OTP for WooCommerce through your Spring Edge account, with a delivery log.
 
 == Description ==
 
-Spring Edge SMS for WooCommerce connects your store to your own Spring Edge account (bring your own API key) to send order updates by SMS and, from 0.3.0, by WhatsApp.
+SpringEdge Messaging for WooCommerce (formerly Spring Edge SMS for WooCommerce) connects your store to your own Spring Edge account (bring your own API key) to send order updates by SMS and, from 0.3.0, by WhatsApp.
 
 Features:
 
@@ -102,6 +102,9 @@ No. Each order gets at most one SMS per event.
 
 == Changelog ==
 
+= 0.3.2 =
+* Renamed to SpringEdge Messaging for WooCommerce, as it now sends WhatsApp as well as SMS. Nothing else changes: same settings, same plugin folder.
+
 = 0.3.1 =
 * WhatsApp: templates with more than one button can now have a different value for each button (one per line, in button order). A single line still fills every button, as in 0.3.0.
 
@@ -125,6 +128,9 @@ No. Each order gets at most one SMS per event.
 * First release.
 
 == Upgrade Notice ==
+
+= 0.3.2 =
+Name change only (now SpringEdge Messaging for WooCommerce). Settings are kept.
 
 = 0.3.1 =
 WhatsApp templates with several buttons can take one value per button. Existing settings keep working.

@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.3.1 (2026-12-20)
+## 0.3.2 (2026-12-22)
 
 Live on WordPress.org.
+
+- Renamed to SpringEdge Messaging for WooCommerce, as it now sends WhatsApp as well as SMS. Name, tags and short description only: same settings, same plugin folder and slug (`springedge-sms`).
+
+## 0.3.1 (2026-12-20)
 
 - WhatsApp: templates with more than one button can now have a different value for each button (one per line, in button order). A single line still fills every button, as in 0.3.0.
 

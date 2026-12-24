@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       Spring Edge SMS for WooCommerce
+ * Plugin Name:       SpringEdge Messaging for WooCommerce
  * Description:       Send order SMS and WhatsApp messages and COD order verification OTP from WooCommerce through your Spring Edge account, with a delivery log.
- * Version:           0.3.1
+ * Version:           0.3.2
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SPRINGEDGE_SMS_VERSION', '0.3.1' );
+define( 'SPRINGEDGE_SMS_VERSION', '0.3.2' );
 define( 'SPRINGEDGE_SMS_FILE', __FILE__ );
 define( 'SPRINGEDGE_SMS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SPRINGEDGE_SMS_URL', plugin_dir_url( __FILE__ ) );
@@ -72,7 +72,7 @@ register_deactivation_hook( __FILE__, 'springedge_sms_deactivate' );
  * Notice shown when WooCommerce is missing.
  */
 function springedge_sms_missing_notice() {
-	echo '<div class="notice notice-error"><p>' . esc_html__( 'Spring Edge SMS for WooCommerce needs WooCommerce to be installed and active.', 'springedge-sms' ) . '</p></div>';
+	echo '<div class="notice notice-error"><p>' . esc_html__( 'SpringEdge Messaging for WooCommerce needs WooCommerce to be installed and active.', 'springedge-sms' ) . '</p></div>';
 }
 
 /**
